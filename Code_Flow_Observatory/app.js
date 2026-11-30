@@ -1,7 +1,7 @@
-import { REPOSITORIES as DEMO_REPOSITORIES, SNAPSHOT_DIFFS, SNAPSHOT_SOURCE_VARIANTS } from "./mock-data.js";
-import { REAL_REPOSITORY } from "./real-data.js";
-import { UPDATA_SNAPSHOT } from "./updata-data.js";
-import { UPDATA_CONTINUATION } from "./continuation-data.js";
+import { REPOSITORIES as DEMO_REPOSITORIES, SNAPSHOT_DIFFS, SNAPSHOT_SOURCE_VARIANTS } from "./data/mock-data.js";
+import { REAL_REPOSITORY } from "./data/real-data.js";
+import { UPDATA_SNAPSHOT } from "./data/updata-data.js";
+import { UPDATA_CONTINUATION } from "./data/continuation-data.js";
 
 const CURRENT_UPDATA_SNAPSHOT = { ...UPDATA_SNAPSHOT.snapshot, ...UPDATA_CONTINUATION.snapshot };
 

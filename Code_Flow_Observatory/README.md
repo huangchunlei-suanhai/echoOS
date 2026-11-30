@@ -27,7 +27,7 @@ python3 -m http.server 4173 --bind 0.0.0.0
 
 新分支的函数追踪新增 RuntimeCoordinator.open_user_input_channel、UserInputInbox.open 和 _RequestInbox.__init__。它们在 ACK 前创建请求级输入队列；本次未发送 chat_steer。另有 8 张旧卡片的源码内容发生变化，其他卡片复用说明，只根据固定提交调整行号和文件哈希。当前范围不代表整个仓库源码覆盖率。
 
-原始记录：`evidence/ordinary-chat-prefix-8094-develop-updata.json`。新数据由 `generate_updata_data.py` 生成 `updata-data.js`；旧的 `real-data.js` 和证据文件不被重写。
+原始记录：`evidence/ordinary-chat-prefix-8094-develop-updata.json`。新数据由 `scripts/generate_updata_data.py` 生成 `data/updata-data.js`；旧的 `data/real-data.js` 和证据文件不被重写。
 
 ## develop_updata 后续链路
 
@@ -35,7 +35,7 @@ python3 -m http.server 4173 --bind 0.0.0.0
 
 本次收到 `chat_ack`；`AgentUIContext` 校验通过，创建了 `AgentContext` 和 `AgentRequest`，并绑定请求级 Trace。追踪器在 `DebugTraceRecorder.record` 的第 178 行执行前主动停止；临时服务使用 `AGENT_DEBUG_MODE=off`，故没有生成 `agent_debug` 事件，也没有进入 Agent Engine 或获得最终回复。随后 `chat_error` 是主动停止的结果。前 13 个步骤沿用已有卡片说明，新增 7 个步骤和 16 张不重复的后续卡片。
 
-完整的函数进入与 Python 行事件记录保存在 [后续完整采集证据](evidence/ordinary-chat-through-debug-trace-178-develop-updata.json)。`generate_updata_continuation.py` 从固定 Git 提交提取源码、计算文件及片段 SHA-256，生成 `continuation-data.js`。源码卡中的契约类是源码关联，不等于 Pydantic 内部逐行执行证据。采集脚本 `capture_updata_to_trace178.py` 只在临时进程中关闭鉴权，并阻止请求越过目标断点。
+完整的函数进入与 Python 行事件记录保存在 [后续完整采集证据](evidence/ordinary-chat-through-debug-trace-178-develop-updata.json)。`scripts/generate_updata_continuation.py` 从固定 Git 提交提取源码、计算文件及片段 SHA-256，生成 `data/continuation-data.js`。源码卡中的契约类是源码关联，不等于 Pydantic 内部逐行执行证据。采集脚本 `scripts/capture_updata_to_trace178.py` 只在临时进程中关闭鉴权，并阻止请求越过目标断点。
 
 ## 卡片和交互
 
@@ -47,13 +47,13 @@ python3 -m http.server 4173 --bind 0.0.0.0
 
 ## 重新生成固定源码
 
-`generate_real_data.py` 根据固定提交和 `evidence/ordinary-chat-prefix-8094.json` 生成 `real-data.js`。执行：
+`scripts/generate_real_data.py` 根据固定提交和 `evidence/ordinary-chat-prefix-8094.json` 生成 `data/real-data.js`。执行：
 
 ```bash
-python3 generate_real_data.py
+python3 scripts/generate_real_data.py
 ```
 
 生成器使用 `git show <commit>:<path>` 读取源码，不修改真实仓库。调整卡片说明或范围时修改生成器中的 `SPECS` 和 `STEPS` 后重新生成；网页中的人工修订仍只保存在浏览器本地。
 
-新快照执行 `python3 generate_updata_data.py`。该脚本仅生成分支增量：复用旧卡片说明，对变化源码保存覆盖字段，并为实际新增的调用添加卡片。
-后续延伸执行 `python3 generate_updata_continuation.py`；该脚本只生成新卡片和运行数据，不改写先前两个固定快照或前段记录。
+新快照执行 `python3 scripts/generate_updata_data.py`。该脚本仅生成分支增量：复用旧卡片说明，对变化源码保存覆盖字段，并为实际新增的调用添加卡片。
+后续延伸执行 `python3 scripts/generate_updata_continuation.py`；该脚本只生成新卡片和运行数据，不改写先前两个固定快照或前段记录。

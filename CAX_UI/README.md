@@ -24,6 +24,8 @@
 
 ## 本地运行
 
+source/ 中的 PNG 和 catalog 是唯一维护入口。npm run dev 与 npm run build 会自动生成 public/pages.json、原图副本和 WebP 缩略图；这些生成文件不再提交到源码分支。部署时仍需发布构建后的 dist/。
+
 需要 Node.js 20.19+ 或 22.12+（推荐当前 LTS）。在 `CAX_UI` 目录运行：
 
 ```powershell
@@ -88,9 +90,9 @@ npm run build -- --base=/CAX_UI/
 
 | 需求 | 修改文件 | 说明 |
 |---|---|---|
-| 修改页面标题、项目介绍、署名、设计时间 | [index.html](./index.html)、[src/main.js](./src/main.js) | `main.js` 中搜索“天枢”“echo”“设计时间”等文字 |
-| 修改颜色、字体、间距、布局 | [src/style.css](./src/style.css) | 页面视觉样式都在这里 |
-| 增加、删除或重新排序页面 | [source/catalog.json](./source/catalog.json)、[source/catalog-new.json](./source/catalog-new.json) | 修改 `title`、`category`、`description`、`order` |
-| 替换设计稿图片 | [source/9.30/](./source/9.30/)、[source/new/](./source/new/) | 替换 PNG 后运行 `npm run import` |
-| 修改页面功能 | [src/main.js](./src/main.js) | 搜索、筛选、缩放、上一页/下一页、分享链接等功能都在这里 |
-| 修改网站说明 | [README.md](./README.md) | 仅影响说明文档，不影响网站页面 |
+| 修改页面标题、项目介绍、署名、设计时间 | [index.html](index.html)、[src/main.js](src/main.js) | `main.js` 中搜索“天枢”“echo”“设计时间”等文字 |
+| 修改颜色、字体、间距、布局 | [src/style.css](src/style.css) | 页面视觉样式都在这里 |
+| 增加、删除或重新排序页面 | [source/catalog.json](source/catalog.json)、[source/catalog-new.json](source/catalog-new.json) | 修改 `title`、`category`、`description`、`order` |
+| 替换设计稿图片 | [source/9.30/](source/9.30)、[source/new/](source/new) | 替换 PNG 后运行 `npm run import` |
+| 修改页面功能 | [src/main.js](src/main.js) | 搜索、筛选、缩放、上一页/下一页、分享链接等功能都在这里 |
+| 修改网站说明 | [README.md](README.md) | 仅影响说明文档，不影响网站页面 |
