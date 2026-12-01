@@ -1,0 +1,524 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>天枢 Skill/Tool 能力总览 · 交互稿</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font: 14px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif;
+      color: #202b35;
+      background: #f3f6f7;
+      --ink: #202b35;
+      --muted: #657580;
+      --line: #d9e2e6;
+      --green: #147a62;
+      --green-wash: #e7f4ee;
+      --blue: #2864b4;
+      --red: #b42318;
+      --amber: #9a6700;
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; min-width: 320px; }
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+    button:disabled { cursor: default; opacity: .55; }
+    button:focus-visible, input:focus-visible, select:focus-visible, [tabindex]:focus-visible {
+      outline: 2px solid var(--blue); outline-offset: 2px;
+    }
+    .prototype-bar {
+      min-height: 42px; display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; flex-wrap: wrap; padding: 7px 24px; color: #43525a; background: #e7edf0;
+      border-bottom: 1px solid #cbd6db; font-size: 12px;
+    }
+    .prototype-bar strong { color: #273b43; font-size: 13px; }
+    .prototype-controls { display: flex; align-items: center; gap: 9px; }
+    .prototype-controls select { height: 30px; padding: 2px 26px 2px 8px; border: 1px solid #b8c7cd; border-radius: 4px; background: white; color: var(--ink); }
+    .shell { min-height: calc(100vh - 42px); display: grid; grid-template-columns: 240px minmax(0, 1fr); }
+    .side { background: #fff; border-right: 1px solid var(--line); padding: 18px 12px; }
+    .brand { display: flex; align-items: center; gap: 9px; padding: 0 10px 22px; font-size: 17px; font-weight: 750; }
+    .brand-mark { display: grid; place-items: center; width: 28px; height: 28px; background: #165b4b; color: white; border-radius: 5px; font-size: 16px; }
+    .side-label { margin: 12px 10px 7px; color: #819098; font-size: 11px; font-weight: 700; }
+    .nav-item { width: 100%; text-align: left; padding: 10px; border: 0; border-radius: 5px; background: transparent; color: #43545d; }
+    .nav-item.active { background: var(--green-wash); color: #075f48; font-weight: 700; }
+    .work { display: grid; grid-template-rows: 56px minmax(0, 1fr) auto; min-width: 0; }
+    .work-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 26px; background: #fff; border-bottom: 1px solid var(--line); }
+    .work-header h1 { margin: 0; font-size: 16px; font-weight: 700; }
+    .account { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 12px; }
+    .avatar { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; color: #084a39; background: #cce6d9; font-weight: 700; }
+    .work-main { width: min(780px, 100%); margin: 0 auto; padding: 42px 28px; }
+    .work-main h2 { margin: 0 0 11px; font-size: 21px; }
+    .work-main p { margin: 0 0 24px; color: var(--muted); }
+    .entry-row { display: flex; flex-wrap: wrap; gap: 10px; }
+    .entry {
+      height: 38px; min-width: 134px; padding: 0 15px; border: 1px solid #aac5bb;
+      border-radius: 5px; background: white; color: #075d47; font-weight: 700;
+    }
+    .entry:hover { border-color: var(--green); background: var(--green-wash); }
+    .conversation { margin-top: 38px; border-top: 1px solid var(--line); padding-top: 23px; }
+    .message { max-width: 590px; padding: 13px 16px; background: white; border: 1px solid var(--line); border-radius: 6px; }
+    .message + .message { margin-top: 13px; }
+    .message.user { margin-left: auto; background: #edf5f2; border-color: #d6e8df; }
+    .message .who { display: block; margin-bottom: 4px; color: var(--muted); font-size: 11px; font-weight: 700; }
+    .composer { width: min(820px, calc(100% - 48px)); margin: 0 auto 20px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 6px; background: white; color: #88969d; }
+    .overlay { position: fixed; inset: 0; z-index: 10; display: grid; place-items: center; padding: 24px; background: rgba(17, 32, 40, .47); }
+    .dialog {
+      display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto;
+      width: min(1080px, 100%); height: min(760px, calc(100vh - 48px)); min-height: 440px;
+      background: #fff; border: 1px solid #c8d4d9; border-radius: 8px;
+      box-shadow: 0 24px 72px rgba(17, 32, 40, .22); overflow: hidden;
+    }
+    .dialog-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 21px 26px 14px; }
+    .eyebrow { margin: 0 0 3px; color: var(--green); font-size: 11px; font-weight: 750; }
+    .dialog-header h2 { margin: 0; font-size: 21px; line-height: 1.3; }
+    .header-actions { display: flex; align-items: center; gap: 6px; }
+    .icon-button { display: grid; place-items: center; width: 34px; height: 34px; padding: 0; border: 1px solid transparent; border-radius: 4px; background: transparent; color: #52636b; font-size: 21px; line-height: 1; }
+    .icon-button:hover { background: #edf2f4; color: var(--ink); }
+    .tabs { display: flex; align-items: stretch; gap: 25px; padding: 0 26px; border-bottom: 1px solid var(--line); }
+    .tab { min-width: 98px; min-height: 42px; padding: 0 2px; border: 0; border-bottom: 2px solid transparent; background: transparent; color: #657580; font-weight: 700; }
+    .tab[aria-selected="true"] { color: #075f48; border-bottom-color: var(--green); }
+    .tab span { margin-left: 6px; font-size: 12px; font-weight: 500; }
+    .dialog-body { min-height: 0; overflow: auto; }
+    .dialog-footer { display: flex; justify-content: space-between; gap: 10px; padding: 10px 26px; border-top: 1px solid var(--line); color: #73828a; font-size: 11px; }
+    .skill-layout { display: grid; grid-template-columns: minmax(260px, 34%) minmax(0, 1fr); min-height: 100%; }
+    .skill-list { min-width: 0; border-right: 1px solid var(--line); background: #fbfcfc; }
+    .list-tools { padding: 15px 16px 12px; border-bottom: 1px solid var(--line); }
+    .search { width: 100%; height: 36px; padding: 0 11px; border: 1px solid #c5d1d6; border-radius: 4px; color: var(--ink); background: #fff; }
+    .skill-items { max-height: 536px; overflow: auto; padding: 7px; }
+    .skill-item { width: 100%; display: block; text-align: left; padding: 13px 11px; border: 1px solid transparent; border-radius: 5px; background: transparent; color: var(--ink); }
+    .skill-item:hover { background: #f1f6f4; }
+    .skill-item.active { background: #e7f4ee; border-color: #c5e0d2; }
+    .skill-item strong { display: block; margin-bottom: 3px; font-size: 13px; }
+    .skill-item small { display: -webkit-box; overflow: hidden; -webkit-line-clamp: 2; -webkit-box-orient: vertical; color: var(--muted); font-size: 12px; }
+    .skill-detail { min-width: 0; padding: 24px 28px 30px; overflow: auto; }
+    .detail-overline { color: var(--green); font-size: 11px; font-weight: 700; }
+    .skill-detail h3 { margin: 3px 0 10px; font-size: 20px; line-height: 1.35; }
+    .description { max-width: 670px; margin: 0 0 18px; color: #41515a; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .metadata { display: flex; flex-wrap: wrap; gap: 6px 22px; padding: 12px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); color: #667781; font-size: 12px; }
+    .metadata b { color: #34474f; font-weight: 600; }
+    .detail-actions { display: flex; align-items: center; gap: 10px; margin: 19px 0 0; }
+    .action { min-height: 34px; padding: 5px 13px; border: 1px solid #acc6ba; border-radius: 4px; background: #fff; color: #075f48; font-weight: 650; }
+    .action:hover { background: var(--green-wash); }
+    .body-status { margin-top: 12px; color: var(--muted); font-size: 12px; }
+    .body-status.error { color: var(--red); }
+    .markdown { max-width: 680px; margin-top: 14px; padding-top: 17px; border-top: 1px solid var(--line); color: #31424c; overflow-wrap: anywhere; }
+    .markdown h4 { margin: 17px 0 7px; color: #1e3038; font-size: 15px; }
+    .markdown h4:first-child { margin-top: 0; }
+    .markdown h5 { margin: 14px 0 6px; color: #31424c; font-size: 13px; }
+    .markdown p { margin: 0 0 10px; }
+    .markdown ul, .markdown ol { margin: 0 0 13px; padding-left: 21px; }
+    .markdown li + li { margin-top: 5px; }
+    .markdown code, .tool-name { font: 12px/1.5 ui-monospace, SFMono-Regular, Consolas, monospace; }
+    .markdown code { padding: 1px 4px; border-radius: 3px; background: #eef2f4; }
+    .markdown pre { margin: 10px 0 14px; padding: 12px; overflow: auto; border-radius: 4px; background: #21313a; color: #eaf2f0; font: 12px/1.5 ui-monospace, SFMono-Regular, Consolas, monospace; }
+    .markdown pre code { padding: 0; background: transparent; color: inherit; }
+    .markdown .frontmatter-label { margin: 0 0 5px; color: var(--muted); font-size: 11px; font-weight: 700; }
+    .markdown .frontmatter { margin: 0 0 17px; padding: 11px 12px; border: 1px solid var(--line); border-radius: 4px; background: #f5f8f9; color: #41515a; white-space: pre-wrap; font: 12px/1.5 ui-monospace, SFMono-Regular, Consolas, monospace; }
+    .markdown .source { white-space: pre-wrap; overflow-wrap: anywhere; }
+    .tool-view { padding: 18px 26px 30px; }
+    .tool-filters { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 14px; }
+    .tool-filters .search { flex: 1 1 250px; max-width: 380px; }
+    .filter { height: 36px; min-width: 160px; padding: 0 10px; border: 1px solid #c5d1d6; border-radius: 4px; background: #fff; color: var(--ink); }
+    .tool-count { margin-left: auto; color: var(--muted); font-size: 12px; }
+    .tool-group { margin: 0 0 23px; }
+    .group-heading { margin: 0 0 8px; color: #233941; font-size: 13px; font-weight: 750; }
+    .group-heading span { color: #74838b; font-size: 11px; font-weight: 500; }
+    .tool-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+    .tool-table th { background: #f2f6f6; color: #687982; font-size: 11px; font-weight: 650; text-align: left; }
+    .tool-table th, .tool-table td { padding: 10px 12px; border-bottom: 1px solid #e5ebed; vertical-align: top; overflow-wrap: anywhere; }
+    .tool-table th:nth-child(1) { width: 28%; }
+    .tool-table th:nth-child(2) { width: 34%; }
+    .tool-table th:nth-child(3) { width: 38%; }
+    .tool-table td { font-size: 12px; }
+    .tool-table td:first-child { font-size: 13px; font-weight: 650; }
+    .tool-name { color: #37566b; }
+    .condition { color: #5b6c75; }
+    .state { min-height: 280px; display: grid; place-content: center; justify-items: center; gap: 10px; padding: 30px; text-align: center; }
+    .state strong { font-size: 15px; }
+    .state p { margin: 0; color: var(--muted); font-size: 12px; }
+    .state.error strong { color: var(--red); }
+    .spinner { width: 25px; height: 25px; border: 3px solid #cde3d8; border-top-color: var(--green); border-radius: 50%; animation: spin .8s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @media (max-width: 760px) {
+      .prototype-bar { padding: 7px 13px; }
+      .shell { grid-template-columns: 1fr; }
+      .side { display: none; }
+      .work-header { padding: 0 16px; }
+      .work-main { padding: 30px 16px; }
+      .overlay { padding: 0; }
+      .dialog { width: 100%; height: 100dvh; min-height: 0; border: 0; border-radius: 0; }
+      .dialog-header { padding: 14px 16px 10px; }
+      .dialog-header h2 { font-size: 18px; }
+      .tabs { padding: 0 16px; }
+      .dialog-footer { padding: 9px 16px; }
+      .skill-layout { grid-template-columns: 1fr; }
+      .skill-list { border-right: 0; border-bottom: 1px solid var(--line); }
+      .skill-items { display: flex; gap: 6px; max-height: 92px; overflow: auto; padding: 7px 12px; }
+      .skill-item { flex: 0 0 178px; padding: 8px 10px; }
+      .skill-item small { -webkit-line-clamp: 1; }
+      .skill-detail { padding: 19px 16px 26px; }
+      .tool-view { padding: 15px 12px 28px; }
+      .tool-table th:nth-child(1) { width: 38%; }
+      .tool-table th:nth-child(2) { width: 62%; }
+      .tool-table th:nth-child(3), .tool-table td:nth-child(3) { display: none; }
+      .tool-table td:first-child::after { content: attr(data-condition); display: block; margin-top: 4px; color: #62717a; font-size: 11px; font-weight: 400; }
+    }
+  </style>
+</head>
+<body>
+  <div class="prototype-bar">
+    <strong>天枢 · 能力总览交互稿</strong>
+    <div class="prototype-controls"><label for="demoState">预览状态</label><select id="demoState">
+      <option value="normal">正常</option><option value="loading">加载中</option>
+      <option value="empty">空目录</option><option value="error">接口失败</option>
+      <option value="tooLong">正文过长</option>
+    </select></div>
+  </div>
+  <div class="shell">
+    <aside class="side" aria-hidden="true">
+      <div class="brand"><span class="brand-mark">枢</span>天枢</div>
+      <div class="side-label">工作空间</div>
+      <div class="nav-item active">对话</div><div class="nav-item">任务</div><div class="nav-item">知识</div>
+    </aside>
+    <div class="work">
+      <header class="work-header"><h1>天枢工作台</h1><div class="account"><span class="avatar">黄</span>当前用户</div></header>
+      <main class="work-main">
+        <h2>当前对话</h2>
+        <p>能力目录随当前后端版本更新。</p>
+        <div class="entry-row">
+          <button class="entry" type="button" data-open="skill">Skill能力</button>
+          <button class="entry" type="button" data-open="tool">Tool能力</button>
+        </div>
+        <div class="conversation" aria-hidden="true">
+          <div class="message user"><span class="who">我</span>我想了解当前天枢可以完成哪些工程任务。</div>
+          <div class="message"><span class="who">天枢</span>可以查看当前版本提供的 Skill 和 Tool 能力目录。</div>
+        </div>
+      </main>
+      <div class="composer" aria-hidden="true">输入消息…</div>
+    </div>
+  </div>
+
+  <div id="overlay" class="overlay" hidden>
+    <section id="dialog" class="dialog" role="dialog" aria-modal="true" aria-labelledby="dialogTitle" tabindex="-1">
+      <header class="dialog-header">
+        <div><div class="eyebrow">当前后端版本</div><h2 id="dialogTitle">能力总览</h2></div>
+        <div class="header-actions">
+          <button id="refreshButton" class="icon-button" type="button" title="刷新能力目录" aria-label="刷新能力目录">↻</button>
+          <button id="closeButton" class="icon-button" type="button" title="关闭" aria-label="关闭">×</button>
+        </div>
+      </header>
+      <div class="tabs" role="tablist" aria-label="能力类型">
+        <button id="skillTab" class="tab" role="tab" type="button" aria-controls="skillView" aria-selected="true">Skill<span id="skillCount">5</span></button>
+        <button id="toolTab" class="tab" role="tab" type="button" aria-controls="toolView" aria-selected="false">Tool<span id="toolCount">29</span></button>
+      </div>
+      <div class="dialog-body">
+        <div id="skillView" role="tabpanel" aria-labelledby="skillTab">
+          <div class="skill-layout"><div class="skill-list"><div class="list-tools"><input id="skillSearch" class="search" type="search" placeholder="搜索 Skill" aria-label="搜索 Skill"></div><div id="skillItems" class="skill-items"></div></div><div id="skillDetail" class="skill-detail"></div></div>
+        </div>
+        <div id="toolView" role="tabpanel" aria-labelledby="toolTab" hidden>
+          <div class="tool-view"><div class="tool-filters"><input id="toolSearch" class="search" type="search" placeholder="搜索工具标题或名称" aria-label="搜索工具"><select id="categoryFilter" class="filter" aria-label="能力分类"><option value="all">全部分类</option></select><span id="visibleToolCount" class="tool-count"></span></div><div id="toolGroups"></div></div>
+        </div>
+      </div>
+      <footer class="dialog-footer"><span id="updatedAt">目录刷新于 --</span><span>版本以当前后端为准</span></footer>
+    </section>
+  </div>
+
+  <script>
+    "use strict";
+    // 本文件仅展示交互与视觉，数据取自当前仓库的能力目录，不发送网络请求。
+    const skills = [
+      { name: "cfd-workflow-authoring", title: "CFD 工作流实现约束", version: "sha256:278f2685e60e", description: "为 CFD 工作流和节点补充真实物理、数据和验证约束。实施前强制澄清会改变流动目标、输入/输出、单位、边界条件、求解配置或验收口径的问题；未获具体答复前不生成图或实现节点。" },
+      { name: "cgraph-node-authoring", title: "CGraph 节点实现", version: "sha256:aa6b05eae1df", description: "编写真实可执行、可测试并能被 CGraph 注册和调用的工程节点。任何节点编码前先完成需求澄清；影响结果语义、单位/坐标、关键接口或验收的用户决策未回答时不得写代码。" },
+      { name: "cgraph-workflow-authoring", title: "CGraph 工作流设计", version: "sha256:6c4ffafca6fb", description: "设计可由 CGraph 消费、通过真实节点达成目标的工作流。实施前必须完成需求澄清：关键工程语义或输入输出未获用户具体回答时，停止在方案阶段，不写 DAG 或节点代码。" },
+      { name: "skill-creator", title: "Skill 创建器", version: "sha256:9431a6217a01", description: "创建或更新天枢可发现的 Skill 包，并在发布前校验其结构、内容和调用策略。当用户要求新增、改写、整理或验证 Skill 时使用。" },
+      { name: "workflow-requirements-clarification", title: "工作流需求澄清", version: "sha256:6c413d905846", description: "在任何工作流 DAG、节点源码或资产写入前识别工程关键歧义；必须先向用户澄清会改变目标、输入输出、物理含义、单位、交付范围或验收的问题，并等待具体回答。" }
+    ];
+    // 来自当前仓库 .agents/skills/*/SKILL.md 的完整离线快照。
+    const skillContents = {
+  "cfd-workflow-authoring": "---\nname: cfd-workflow-authoring\ndescription: 为 CFD 工作流和节点补充真实物理、数据和验证约束。实施前强制澄清会改变流动目标、输入/输出、单位、边界条件、求解配置或验收口径的问题；未获具体答复前不生成图或实现节点。\n---\n\n---\nname: cfd-workflow-authoring\ndescription: \u003e-\n  为 CFD 工作流和节点补充真实物理、数据和验证约束。实施前强制澄清会改变流动目标、输入/输出、单位、边界条件、求解配置或验收口径的问题；未获具体答复前不生成图或实现节点。\n---\n\n# CFD 工作流实现约束\n\n开始 CFD DAG、节点代码或场景资产写入前，必须先读取 `workflow-requirements-clarification` 并查证可查事实。流动目标、几何、关键结果、坐标/单位、边界条件、求解模式或验收标准存在会改变实现的未决决策时，先用自然语言具体提问并暂停；不能以常用 CFD 默认值、提出方案或“继续”泛化指令代替用户对决策的答复。等待期间可以查工作区和节点，不能写实现。获得具体答复后记录已确认口径并按请求推进。\n\n本 Skill 提供会改变 CFD 工作流设计和节点实现的领域约束。CFD 工作流要沉淀可迁移能力，不围绕单个 STL 或固定工况写死。\n\n## 需求与物理完整性\n\n- 明确几何、流动类型、目标结果和运行时参数。速度、攻角/来流方向、密度、黏度、参考面积、边界条件、求解模式及质量/收敛门限应有单位和范围。\n- STL 通常不带可信长度单位；进入网格前必须由运行时 `length_unit` 或受控来源确定单位。若单位含义会影响结果且用户未确认，先询问，不得默认为 mm。\n- 外流场/旋翼链至少表达几何检查、计算域/边界、网格、物性工况、求解、收敛/守恒诊断、力后处理和必要可视化。省略会影响结果的步骤必须写明风险。\n- 输出轴向推力或升力系数时必须关联旋转/升力方向、参考面积、来流、单位和坐标系；桨轴朝上时轴向推力才可近似称升力。\n\n## CFD 节点组织（强制）\n\n- 每个 CFD 节点源码文件必须自身定义一个可注册的 `ExeNodeType`，可单独导入、注册并处理合法端口输入；节点文件必须自包含，不得导入其他节点源码或不可注册共享 helper/utils/runtime。\n- 环境发现、OpenFOAM bashrc 加载、受限子进程调用、日志保存、字典生成、格式解析等私有函数应内聚在各自节点文件中；允许少量重复，禁止源码辅助模块隐藏耦合。\n- 节点间只通过 workflow/workflow.json 端口数据或文件产物契约协作；每个节点文件独立交付时不得需要兄弟节点文件。\n- 不得把不可注册 Python 文件作为节点交付，也不得用万能命令节点替代职责明确的 CFD 节点。\n\n## OpenFOAM 环境\n\n- 不要仅凭 `shutil.which` 或当前 PATH 判断安装。检查可配置的 `OPENFOAM_BASHRC` 和已知安装根目录，并在节点自己的受控子进程中 source `etc/bashrc` 后调用 `foamVersion`，记录入口和版本。\n- Python 节点不要修改父进程环境；通过受控 bash 子进程加载环境，限制工具、参数和工作目录，保存返回码、stdout、stderr 和 case 日志。\n- OpenFOAM 13 常用 `foamRun -solver incompressibleFluid`；`simpleFoam`/`pimpleFoam` 可能只是兼容脚本。版本可用不等于算例、网格、边界和收敛有效。\n- 区分未安装、环境未加载、二进制/架构不可运行、case 适配缺失和求解不收敛；不要统一称为求解器缺失。\n\n## 网格、求解与验证\n\n- Gmsh/OpenFOAM 网格必须保留单位、物理组、边界标签和坐标系；网格质量门禁、MRF/旋转区非空、残差、守恒和载荷波动须连接到下游结果。\n- 不用固定数字、简化公式或未执行的力文件伪造推力。质量或收敛失败时保留失败状态并禁止发布推力。\n- 通过网格加密、模型对比或实验/参考数据验证物理结果；CGraph 整图成功只证明流程和数据交接成功，不证明 CFD 精度。\n- 正式入口为 `workflow/workflow.json`；metadata.artifacts 只映射各实例自己的源码和测试。\n\n## 典型功能链\n\n```text\n几何与单位 -\u003e 几何/拓扑检查 -\u003e 计算域与边界 -\u003e 体网格与质量\n-\u003e 物性/工况 -\u003e 旋转区域与求解器 -\u003e 残差/守恒/载荷稳定性\n-\u003e 推力/扭矩/功率及系数后处理 -\u003e 可视化或报告\n```\n\n所有会影响结果且已确认的步骤必须在 DAG 中有真实节点和数据边，不能只写在 goal 或 risks。\n",
+  "cgraph-node-authoring": "---\nname: cgraph-node-authoring\ndescription: 编写真实可执行、可测试并能被 CGraph 注册和调用的工程节点。任何节点编码前先完成需求澄清；影响结果语义、单位/坐标、关键接口或验收的用户决策未回答时不得写代码。\n---\n\n---\nname: cgraph-node-authoring\ndescription: \u003e-\n  编写真实可执行、可测试并能被 CGraph 注册和调用的工程节点。任何节点编码前先完成需求澄清；影响结果语义、单位/坐标、关键接口或验收的用户决策未回答时不得写代码。\n---\n\n# CGraph 节点实现\n\n## 实施前的强制需求门禁\n\n编写、修改节点源码或节点测试前，先读取 `workflow-requirements-clarification` 并查现有工作流和节点接口。节点算法、端口、数据格式或测试断言依赖用户尚未决定的工程事实时，必须先自然语言询问用户并结束当前回合，等待具体答复。不得把假设标注、常见默认、用户说“继续”或一般性的实施指令视为对某个具体选项的确认。澄清前可查证工作区和真实接口、报告方案；不得开始节点代码、冒烟实现或通过改端口绕过问题。得到回答后按已确定需求继续，不再要求重复确认。\n\n可复用节点是工程资产。每个节点必须真实读取输入并生成输出，直接继承 `cgraph.library.ExeNodeType`，可被 NodeCatalog 发现、导出和执行；不得用固定答案、说明壳、fallback stub 或伪造基类替代。\n\n## 自包含节点文件（强制）\n\n- 每个节点源码文件就是一个可独立交付模块，必须在该文件定义一个可注册节点类；不能只交付 helper/utils/runtime。\n- 单独取出节点文件，在安装声明的第三方依赖并提供合法端口输入后，必须能独立导入、注册、处理该输入；不得依赖其他节点源码、目录导入副作用或其他节点先执行。\n- 环境探测、文件读写和子进程封装可留在节点文件内部。允许少量必要重复；不以动态导入、临时复制或修改 `sys.path` 隐藏耦合。\n- 若步骤本身有独立工程含义，设计成可注册节点并通过 workflow DATA 边协作；禁止用任意命令万能节点规避自包含要求。\n- 节点可以消费其他节点提供的网格、算例等数据产物；这是数据依赖而非源码依赖。标准库、真实 CGraph、明确声明的第三方依赖和外部求解器依赖允许。\n\n## 实现前检查\n\n在需求澄清完成后，查询并读取 `workflow/workflow.json` 的 node spec、端口、上下游及真实节点源码；读取真实 `DataPort`、`ExeNodeType`、`NodeCatalog` 与验证协议。不要猜测接口、封闭 dtype 或分类。用户算例仅作为运行时输入或 smoke 样例，不写死唯一合法文件、尺寸或工况。\n\n## 节点声明\n\n提供稳定小写唯一 ID、三段版本、展示名、描述、有效分类、tags、DataPort 元组、runtime_hints 和 extensions；run 参数名逐字匹配输入端口。源码 manifest 必须与 workflow 快照一致。\n\n- dtype 使用当前受支持枚举；复杂结构通过 semantic_type、unit、artifact_contract 声明格式、单位、坐标系和边界标签。\n- 节点 extensions 声明 semantic_role、合法 physics_domains 和 constraints。\n- 当前 CGraph 运行时对 dict 原样按端口映射返回；单个 dict 业务输出应返回 `{输出端口名: 业务字典}`。以真实整图执行验证包装行为。\n- 校验缺失、空输入、类型、文件格式、拓扑和物理范围并抛出可定位异常。真实计算依赖必须参与运算，保留真实失败与日志。\n- 禁止未声明网络、任意命令、eval/exec 或越权路径。子进程调用限定工具、参数和工作目录，不拼接用户控制的 shell 程序。\n- 注释解释算法、单位、错误边界和端口映射，并与实现一致。\n\n## 目录和交付\n\n先确认 NodeCatalog 实际扫描根目录。若是根目录 `nodes/`，节点放该目录；测试、几何生成脚本和文档放扫描目录之外，例如 `workflow/tests/nodes/`。扫描目录只放可独立注册的节点源码。正式工作流路径为 `workflow/workflow.json`；`metadata.artifacts` 映射每个实例自己的源码与测试，不使用跨节点源码依赖字段。\n\n## 验证\n\n1. 源码语法检查与普通导入。\n2. 单节点文件隔离验证：只保留该文件，执行真实 NodeCatalog.refresh、manifest 导出和合法输入业务调用，检查全部 import（含函数内 import）。\n3. 每个节点的 pytest 覆盖正常、边界、非法输入、输出结构、关键数值/文件内容；各节点测试和完整测试均要运行。\n4. `validate_workflow_workspace` 检查图、源码映射和测试；`load_cgraph_workflow` 验证正式 JSON 加载；`run_cgraph_workflow` 验证整图数据交接与输出。API 临时图不能代替正式入口。\n5. 失败时读取真实错误并修复后重测；不得伪造通过或维护两份图规格。\n\n记录任务解释器、CGraph 来源/版本及依赖。缺依赖先查证并用授权工具安装，禁止修改宿主 Python。区分语法、Catalog、业务测试、正式图加载、整图执行和物理验证证据；最终只报告真实成功和阻断原因。\n",
+  "cgraph-workflow-authoring": "---\nname: cgraph-workflow-authoring\ndescription: 设计可由 CGraph 消费、通过真实节点达成目标的工作流。实施前必须完成需求澄清：关键工程语义或输入输出未获用户具体回答时，停止在方案阶段，不写\n  DAG 或节点代码。\n---\n\n---\nname: cgraph-workflow-authoring\ndescription: \u003e-\n  设计可由 CGraph 消费、通过真实节点达成目标的工作流。实施前必须完成需求澄清：关键工程语义或输入输出未获用户具体回答时，停止在方案阶段，不写 DAG 或节点代码。\n---\n\n# CGraph 工作流设计\n\n本 Skill 的需求澄清门禁是强制的：先读取 `workflow-requirements-clarification`，再查现有资产和协议。只要关键工程语义、输入输出、单位/坐标、交付范围或验收有会改变实现的未决项，必须向用户自然语言提问并结束当前回合。没有收到针对性答复前，只能查证和说明方案，禁止创建/改写 DAG、节点源码、节点测试或场景资产。把默认假设告诉用户不等于得到同意；“继续”也不是对未答问题的答案。\n\n完成澄清后，交付可由真实 CGraph 编译执行的工作流 JSON、自包含可复用节点和逐节点测试。图不能是说明插图，不得以规划、固定数值或检查壳替代用户目标。工程事实以当前文件、可信节点查询、CGraph 源码及真实工具结果为准。\n\n## 需求与复用\n\n先查工作区、已有图、可复用节点、协议和运行环境；只让用户决定会改变目标、关键输入输出、物理解释、关键单位/坐标、交付位置或验收的事项。不要让用户替 Agent 设计 DAG、端口或库调用。用户回答关键问题后，复述已确认范围并立即按请求实施，不需要额外按钮。\n\n工作流应面向一类需求设计参数；当前算例仅作运行时输入或 smoke 样例，清晰标注，不能伪装成用户业务算例。先查询节点再读可信接口，不凭空假设节点存在。节点库和 Skill 库是长期资产，优先稳定职责与可迁移性。\n\n## 正式文件命名\n\n正式入口统一为 `workflow/workflow.json`。DAG 是有向无环图的结构名称，不规定文件名。图校验、加载、执行和打包应使用同一个正式入口，不得维护两份各自演化的规格。\n\n文件必须使用真实 `CGraphWorkflowSpec`，包含 `node_specs`、`nodes`、`edges`、`inputs`、`outputs`、`input_bindings`、`output_bindings` 及必要 metadata；不能改成自定义简化 DSL。规格文件和 CGraph 编译生成的低层执行 JSON 是不同产物；编译产物可存于 `artifacts/`。\n\n## 图结构协议\n\n- `node_specs[].id` 对应实例 `node_type_id`；`instance_id` 唯一；`kind` 使用适配器支持的 `execute`。\n- 边引用实例 ID；DATA 边声明 `from_port`、`to_port` 和所需 `artifact_contract`；CONTROL 边表达顺序并按协议补字段。\n- 必需输入有唯一绑定、上游边或明确默认值；工作流输出绑定真实节点输出。可选输入必须有具体默认或受支持的缺席策略。\n- dtype 来自真实封闭枚举；复杂载体用 `semantic_type`、`unit`、`extensions.artifact_contract` 声明格式、单位和读取方式。\n- 分类来自真实 taxonomy；节点源码 manifest 与图快照一致。\n- `metadata.artifacts` 为每个实例声明节点源码和测试映射；`metadata.runtime_inputs` 为可复现且明确标记的 smoke 输入。\n- DATA 依赖应有 CONTROL 可达路径；检查环、重复边、悬空字段、缺失输入和不可达节点。\n\n## 节点必须独立交付\n\n每个节点源码文件必须自身定义可注册的 `ExeNodeType` 类，提供合法端口输入后能独立导入、注册并执行。不得导入其他节点源码或另附不可注册 helper。节点间只通过 workflow 端口和文件契约协作；禁止动态导入或修改 `sys.path` 隐藏耦合。少量必要重复优先于隐式源码依赖。不得使用无独立工程含义的万能命令节点。\n\n## 扫描布局\n\n通过真实 NodeCatalog/执行器确认扫描根目录，不假定 `workflow/nodes/`。若扫描根目录为 `nodes/`，节点放 `nodes/`，测试放该扫描目录以外，例如 `workflow/tests/nodes/`。扫描目录只放可注册且自包含的节点源码。\n\n## 验证与交付\n\n按需边实现边测试：节点测试覆盖合法输入、错误边界、结构和关键数值；分别验证独立 Catalog 注册及业务行为；随后运行完整 pytest、Catalog 导出、正式文件加载、整图执行和全量门禁。\n\n主动调用 `validate_workflow_workspace`、`load_cgraph_workflow`、`run_cgraph_workflow` 检查正式入口及真实结果。必须区分语法/导入、Catalog 发现、节点测试、正式 JSON 加载、整图执行和物理/数值验证。临时 API 组图不能代替正式入口整图运行。记录解释器、CGraph 来源/版本和依赖；缺依赖先核实并用授权工具安装，不以 stub、常量或模拟结果掩盖失败。\n\n对 HTML/可视化区分静态产物、浏览器渲染和交互验收；没有浏览器工具时不能声称后两层通过。CFD 收敛与图成功不等于物理精度认证。失败时读取真实错误、最小修改并重测。最终报告交付路径、修改、真实测试证据和未完成原因。\n",
+  "skill-creator": "---\nname: skill-creator\ndescription: \u003e-\n  创建或更新天枢可发现的 Skill 包，并在发布前校验其结构、内容和调用策略。\n  当用户要求新增、改写、整理或验证 Skill 时使用。\n---\n\n# Skill 创建与更新\n\nSkill 是可复用的能力知识包，不是一次任务的临时提示词。只写会改变 Agent 决策的稳定知识，\n不要把单个案例、文件名或偶然错误写成普遍规则。\n\n## 工作方式\n\n1. 先使用 `skills.list` 查目录，再用 `skills.read` 读取目标 Skill 及其需要的引用资源。\n2. 新建 Skill 使用 `skills.create`，提供小写连字符名称、简洁 description 和完整 Markdown\n   正文；只有确实需要时才创建 `scripts/`、`references/` 或 `assets/` 资源目录。\n3. 更新 Skill 使用 `skills.update`，只传需要改变的字段。该工具会保留未指定的正文、既有\n   资源以及 `agents/sftg.yaml` 中未指定的 `policy`（调用策略）和 `dependencies`（依赖）。\n4. 创建或更新后使用 `skills.validate` 检查结果。校验失败时读取错误并修正，不通过自然语言\n   声称成功。\n\n## 文件协议\n\n- 每个 Skill 是一个独立目录，必须包含 `SKILL.md`。\n- `SKILL.md` 使用 YAML frontmatter（文件元数据）声明 `name` 和 `description`，正文使用\n  Markdown（标记语言）。名称只能由小写字母、数字和连字符组成，最多 64 个字符。\n- `agents/sftg.yaml` 仅承载天枢界面元数据和调用策略；不要把路由阶段、任务类型或领域触发\n  字段塞进 `SKILL.md` 的标准 frontmatter。\n- 引用资料放在 `references/`，可执行的重复辅助逻辑放在 `scripts/`，生成物模板或媒体放在\n  `assets/`。正文中说明何时读取引用，不要把所有资源默认灌入模型上下文。\n\n## 质量边界\n\n- 保留用户目标和范围，不因创建 Skill 获得额外外部权限。\n- 不覆盖已有 Skill；不通过任意路径写文件；所有变更必须由 Skill 工具执行。\n- 不留下 `[TODO: ...]` 等未完成占位符。\n- 创建或更新后的包必须能被 `skills.list` 发现、被 `skills.read` 读取，并通过\n  `skills.validate` 校验。\n",
+  "workflow-requirements-clarification": "---\nname: workflow-requirements-clarification\ndescription: 在任何工作流 DAG、节点源码或资产写入前识别工程关键歧义；必须先向用户澄清会改变目标、输入输出、物理含义、单位、交付范围或验收的问题，并等待具体回答。\n---\n\n---\nname: workflow-requirements-clarification\ndescription: \u003e-\n  在任何工作流 DAG、节点源码或资产写入前识别工程关键歧义；必须先向用户澄清会改变目标、输入输出、物理含义、单位、交付范围或验收的问题，并等待具体回答。\n---\n\n# 工作流需求澄清\n\n本 Skill 是工作流实现的前置门禁，不是可选建议。凡是目标、关键输入输出、工程结果含义、运行参数、交付范围或验收方式存在会实质改变实现的未决事项，必须先用自然语言向用户提问并结束本轮；得到具体答复前，不得开始实现或写入 DAG、节点代码、场景资产。把假设列出来、说明风险或提出推荐方案，不等于用户确认。\n\n## 先查事实，不让用户替 Agent 查资料\n\n在提问前，先按需检查当前工作区、现有 DAG 和节点、可复用节点、相关 Skill、CGraph 协议、运行时目录和执行工具。检查环境前置条件：实际 Python 解释器、CGraph import、NodeCatalog 扫描根目录、pytest、关键依赖、浏览器或外部服务。缺少依赖或权限是验证风险/阻断；不要偷偷缩减目标。\n\n把信息明确分为：\n- **已证实事实**：由工作区文件、可信节点接口或工具结果支持。\n- **待验证假设**：可用默认继续且不会改变工程意义的细节；明确标注，不伪装成事实。\n- **用户必须决定的事项**：不同答案会改变目标、结果解释、关键接口、单位/坐标含义、交付对象或验收标准。\n\n不要要求用户替 Agent 设计 DAG、端口、分类、算法库或节点组合；这些应由 Agent 查证和规划。\n\n## 必须暂停并提问的决策\n\n只要答案不同会实质改变以下任一项，就先提问并暂停受影响的实现：\n- 任务类别、实际目标或最终交付对象；\n- 必需输入、输出、参数、文件格式、单位、坐标系/基准；\n- 结果的工程含义、物理假设、材料/质量模型、算法或方法；\n- 用户要求的复用范围、发布/写入位置或运行目标；\n- 用户接受的完成标准、关键精度或验证方式。\n\n工程工作流常见必须澄清项包括：诸如“重心”所指的体积几何质心还是按真实质量分布计算的质量重心；STL 等无单位文件的长度单位和坐标框架；输入是单个模型还是装配；最终需要的是数值、文件、报告还是可视化；交付应留在任务工作区还是写入场景。按任务相关性提问，不机械地把所有问题都问一遍。\n\n用户没给材料属性、单位或坐标约定时，不能因为存在常用默认值就将其视为已确认。若该默认会改变结果的工程含义，必须征询用户；只有用户明确接受该假设后才按其执行。\n\n## 明确的停止规则\n\n- 提问必须在普通自然语言中简洁、具体，说明为什么答案影响实现；提出必要问题后立即结束当前回合，等待用户自然语言回答。\n- 用户只说“继续”“开始”“照做”等泛化指令，而此前提出的关键问题仍未回答时，不得将其解释为对任何特定选项或假设的同意。应指出仍待回答的具体问题，并继续暂停实现。\n- 多个问题中，用户明确回答的部分记为已确认；仍会改变结果或接口的未答项继续阻断相关实现。不能用“我会先按 X 假设”绕过阻断。\n- 允许在等待时继续做不改变结果的资料查阅、库节点检索和方案说明；不允许把“继续查资料”变成写实现、创建 smoke 测试图或发布资产。\n- 自然语言具体答复已经解决关键决策后，不再额外设置确认按钮或反复要求用户确认；复述已达成口径并按请求推进。\n\n## 概览、决定记录与验收\n\n向用户说明拟解决的问题、主要步骤、每次运行的关键输入、输出、已确认事实、待用户决定的关键事项、可接受的安全默认、风险和验收标准。只有在关键决策都足以确定可实施范围后，才可以落图和编码。\n\n验收分层：节点业务测试、Catalog 发现、DAG 加载、整图执行、数值/物理验证、用户界面或浏览器验证。对 HTML/可视化必须区分静态结构存在、浏览器实际渲染、交互实际可用；没有浏览器工具时不能声称后两者通过。外部 CDN、网络、求解器和用户文件均应列为适用风险。\n\n## 澄清完成后的闭环实施\n\n关键需求清楚且用户已要求实施后，自主进行实现，不再等待额外“确认”按钮。实现过程中若出现会改变目标、关键接口、结果语义、复用范围或验收含义的新歧义，暂停受影响部分并重新提问；普通局部技术细节用可验证默认处理。\n\n每个节点都需要真实源码和测试；测试布局必须适配真实 NodeCatalog 扫描目录。区分普通算法 smoke、Catalog 发现、正式 DAG 加载和真实整图执行；缺依赖或权限时如实说明，不能用 stub、固定输出或占位说明替代目标。smoke 文件只能标记为测试输入，不得当作用户模型结果。\n\n用户已明确回答或确认的事实要加入当前需求，不重复询问；用户自然语言补充就是决策记录。\n"
+};
+    const categoryNames = { cgraph: "CGraph 工作流", execution: "执行环境与校验", knowledge: "场景知识", scene: "场景资产", skill: "Skill 工具", workspace: "工作区文件" };
+    const conditions = { task_required: "需要任务", task_and_scene_required: "需要任务与场景", task_and_cgraph_runner_required: "需要任务与 CGraph 执行器" };
+    const tools = [
+      ["cgraph", "加载 CGraph 工作流", "load_cgraph_workflow", "task_and_cgraph_runner_required"],
+      ["cgraph", "运行 CGraph 工作流", "run_cgraph_workflow", "task_and_cgraph_runner_required"],
+      ["execution", "准备任务环境", "prepare_task_environment", "task_required"],
+      ["execution", "安装任务依赖", "install_task_dependencies", "task_required"],
+      ["execution", "校验工作流工作区", "validate_workflow_workspace", "task_required"],
+      ["execution", "读取任务环境", "get_task_environment", "task_required"],
+      ["execution", "运行工作区命令", "run_workspace_command", "task_required"],
+      ["knowledge", "搜索场景知识", "knowledge.search", "task_and_scene_required"],
+      ["knowledge", "读取场景知识", "knowledge.read", "task_and_scene_required"],
+      ["scene", "写入场景文件", "write_scene_file", "task_and_scene_required"],
+      ["scene", "列出场景工作流", "list_scene_workflows", "task_and_scene_required"],
+      ["scene", "列出场景文件", "list_scene_files", "task_and_scene_required"],
+      ["scene", "列出场景节点", "list_scene_nodes", "task_and_scene_required"],
+      ["scene", "读取场景工作流", "read_scene_workflow", "task_and_scene_required"],
+      ["scene", "读取场景节点", "read_scene_node", "task_and_scene_required"],
+      ["skill", "列出 Skill", "skills.list", "task_required"],
+      ["skill", "创建 Skill", "skills.create", "task_required"],
+      ["skill", "更新 Skill", "skills.update", "task_required"],
+      ["skill", "校验 Skill", "skills.validate", "task_required"],
+      ["skill", "读取 Skill 正文", "skills.read", "task_required"],
+      ["workspace", "写入工作区文件", "write_workspace_file", "task_required"],
+      ["workspace", "列出工作区文件", "list_workspace_files", "task_required"],
+      ["workspace", "列出知识文档", "list_knowledge_documents", "task_and_scene_required"],
+      ["workspace", "回滚工作区修改", "rollback_workspace_change", "task_required"],
+      ["workspace", "应用工作区补丁", "apply_patch", "task_required"],
+      ["workspace", "搜索工作区", "search_workspace", "task_required"],
+      ["workspace", "查看工作区差异", "get_workspace_diff", "task_required"],
+      ["workspace", "精确修改工作区文本", "replace_workspace_text", "task_required"],
+      ["workspace", "读取工作区文件", "read_workspace_file", "task_required"]
+    ];
+    const $ = (id) => document.getElementById(id);
+    const state = { view: "skill", selectedSkill: "skill-creator", expanded: false, sourceMode: false, lastFocus: null, preview: "normal" };
+    function el(tag, className, value) {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      if (value !== undefined) node.textContent = value;
+      return node;
+    }
+    function showState(root, title, detail, error = false, loading = false) {
+      root.replaceChildren();
+      const box = el("div", `state${error ? " error" : ""}`);
+      if (loading) box.append(el("span", "spinner"));
+      box.append(el("strong", "", title), el("p", "", detail));
+      if (error) {
+        const retry = el("button", "action", "重试");
+        retry.type = "button";
+        retry.addEventListener("click", () => { $("demoState").value = "normal"; state.preview = "normal"; render(); });
+        box.append(retry);
+      }
+      root.append(box);
+    }
+    function selectedSkill() { return skills.find(item => item.name === state.selectedSkill) || skills[0]; }
+    function renderSkillList() {
+      const root = $("skillItems"); root.replaceChildren();
+      const query = $("skillSearch").value.trim().toLocaleLowerCase();
+      const matches = skills.filter(item => `${item.title} ${item.name} ${item.description}`.toLocaleLowerCase().includes(query));
+      if (!matches.length) { root.append(el("div", "state", "没有匹配的 Skill")); return; }
+      for (const item of matches) {
+        const button = el("button", `skill-item${item.name === state.selectedSkill ? " active" : ""}`);
+        button.type = "button";
+        button.setAttribute("aria-pressed", String(item.name === state.selectedSkill));
+        button.append(el("strong", "", item.title), el("small", "", item.description));
+        button.addEventListener("click", () => { state.selectedSkill = item.name; state.expanded = false; state.sourceMode = false; renderSkillList(); renderSkillDetail(); });
+        root.append(button);
+      }
+    }
+    function appendInline(parent, value) {
+      // 只创建受控 DOM 节点；Skill 中的 HTML 标签始终作为普通文本显示。
+      const pattern = /(`[^`]+`|\*\*[^*]+\*\*)/g;
+      let position = 0;
+      for (const match of value.matchAll(pattern)) {
+        if (match.index > position) parent.append(document.createTextNode(value.slice(position, match.index)));
+        const token = match[0];
+        parent.append(el(token.startsWith("`") ? "code" : "strong", "", token.startsWith("`") ? token.slice(1, -1) : token.slice(2, -2)));
+        position = match.index + token.length;
+      }
+      if (position < value.length) parent.append(document.createTextNode(value.slice(position)));
+    }
+    function renderBody(root, item) {
+      const contents = skillContents[item.name];
+      const body = el("div", "markdown");
+      if (state.sourceMode) {
+        body.append(el("pre", "source", contents));
+        root.append(body);
+        return;
+      }
+      const lines = contents.replace(/\r\n/g, "\n").split("\n");
+      let index = 0;
+      while (index < lines.length) {
+        const line = lines[index];
+        if (!line.trim()) { index += 1; continue; }
+        if (line === "---" && (index === 0 || lines[index - 1] === "")) {
+          const end = lines.indexOf("---", index + 1);
+          if (end > index) {
+            body.append(el("div", "frontmatter-label", "SKILL.md 元数据"));
+            body.append(el("pre", "frontmatter", lines.slice(index, end + 1).join("\n")));
+            index = end + 1;
+            continue;
+          }
+        }
+        if (line.startsWith("```")) {
+          const start = index + 1;
+          let end = start;
+          while (end < lines.length && !lines[end].startsWith("```")) end += 1;
+          const pre = el("pre");
+          pre.append(el("code", "", lines.slice(start, end).join("\n")));
+          body.append(pre);
+          index = Math.min(end + 1, lines.length);
+          continue;
+        }
+        const heading = /^(#{1,6})\s+(.+)$/.exec(line);
+        if (heading) {
+          const title = el(heading[1].length <= 2 ? "h4" : "h5");
+          appendInline(title, heading[2]);
+          body.append(title);
+          index += 1;
+          continue;
+        }
+        const listMatch = /^\s*(?:[-*]\s+|(\d+)\.\s+)(.+)$/.exec(line);
+        if (listMatch) {
+          const ordered = Boolean(listMatch[1]);
+          const list = el(ordered ? "ol" : "ul");
+          while (index < lines.length) {
+            const current = /^\s*(?:[-*]\s+|(\d+)\.\s+)(.+)$/.exec(lines[index]);
+            if (!current || Boolean(current[1]) !== ordered) break;
+            const itemNode = el("li");
+            const parts = [current[2]];
+            index += 1;
+            while (index < lines.length && /^\s{2,}\S/.test(lines[index]) &&
+                   !/^\s*(?:[-*]\s+|\d+\.\s+)/.test(lines[index])) {
+              parts.push(lines[index].trim());
+              index += 1;
+            }
+            appendInline(itemNode, parts.join(" "));
+            list.append(itemNode);
+          }
+          body.append(list);
+          continue;
+        }
+        const paragraph = [line];
+        index += 1;
+        while (index < lines.length && lines[index].trim() &&
+               !/^(?:#{1,6}\s+|```|[-*]\s+|\d+\.\s+|---$)/.test(lines[index])) {
+          paragraph.push(lines[index]);
+          index += 1;
+        }
+        const node = el("p");
+        appendInline(node, paragraph.join(" "));
+        body.append(node);
+      }
+      root.append(body);
+    }
+    function renderSkillDetail() {
+      const root = $("skillDetail"); root.replaceChildren();
+      const item = selectedSkill();
+      root.append(el("div", "detail-overline", "SKILL"), el("h3", "", item.title), el("p", "description", item.description));
+      const meta = el("div", "metadata");
+      const name = el("span"); name.append(el("b", "", "标识  "), document.createTextNode(item.name));
+      const version = el("span"); version.append(el("b", "", "版本  "), document.createTextNode(item.version));
+      meta.append(name, version); root.append(meta);
+      const actions = el("div", "detail-actions");
+      const button = el("button", "action", state.expanded ? "收起正文" : "展开正文");
+      button.type = "button";
+      button.setAttribute("aria-expanded", String(state.expanded));
+      button.addEventListener("click", () => { state.expanded = !state.expanded; renderSkillDetail(); });
+      actions.append(button); root.append(actions);
+      if (!state.expanded) return;
+      if (state.preview === "tooLong") {
+        root.append(el("div", "body-status error", "正文超过读取大小限制，无法展示。"));
+      } else {
+        const mode = el("button", "action", state.sourceMode ? "渲染预览" : "查看原文");
+        mode.type = "button";
+        mode.addEventListener("click", () => { state.sourceMode = !state.sourceMode; renderSkillDetail(); });
+        actions.append(mode);
+        root.append(el("div", "body-status", "完整正文 · .agents/skills/" + item.name + "/SKILL.md"));
+        renderBody(root, item);
+      }
+    }
+    function renderTools() {
+      const root = $("toolGroups"); root.replaceChildren();
+      const query = $("toolSearch").value.trim().toLocaleLowerCase();
+      const category = $("categoryFilter").value;
+      const matches = tools.filter(([key, title, name]) =>
+        (category === "all" || category === key) && `${title} ${name}`.toLocaleLowerCase().includes(query));
+      $("visibleToolCount").textContent = `${matches.length} 项工具`;
+      if (!matches.length) { showState(root, "没有匹配的 Tool", "请调整搜索或能力分类。"); return; }
+      for (const [key, label] of Object.entries(categoryNames)) {
+        const items = matches.filter(item => item[0] === key);
+        if (!items.length) continue;
+        const group = el("section", "tool-group");
+        const heading = el("h3", "group-heading");
+        heading.append(document.createTextNode(label + "  "), el("span", "", `${items.length} 项`));
+        group.append(heading);
+        const table = el("table", "tool-table");
+        const header = el("thead");
+        const headerRow = el("tr");
+        for (const label of ["工具标题", "工具名称", "可用条件"]) headerRow.append(el("th", "", label));
+        header.append(headerRow); table.append(header);
+        const tbody = el("tbody");
+        for (const [, title, name, availability] of items) {
+          const row = el("tr");
+          const titleCell = el("td", "", title);
+          titleCell.dataset.condition = conditions[availability] || availability;
+          row.append(titleCell, el("td", "tool-name", name), el("td", "condition", conditions[availability] || availability));
+          tbody.append(row);
+        }
+        table.append(tbody); group.append(table); root.append(group);
+      }
+    }
+    function render() {
+      state.preview = $("demoState").value;
+      $("skillTab").setAttribute("aria-selected", String(state.view === "skill"));
+      $("toolTab").setAttribute("aria-selected", String(state.view === "tool"));
+      $("skillView").hidden = state.view !== "skill";
+      $("toolView").hidden = state.view !== "tool";
+      $("skillCount").textContent = state.preview === "empty" ? "0" : String(skills.length);
+      $("toolCount").textContent = state.preview === "empty" ? "0" : String(tools.length);
+      $("updatedAt").textContent = `目录刷新于 ${new Intl.DateTimeFormat("zh-CN", { dateStyle: "medium", timeStyle: "short" }).format(new Date())}`;
+      if (state.preview === "loading") {
+        if (state.view === "skill") { showState($("skillItems"), "目录加载中", "正在读取 Skill 列表。", false, true); $("skillDetail").replaceChildren(); }
+        else showState($("toolGroups"), "目录加载中", "正在读取 Tool 列表。", false, true);
+        return;
+      }
+      if (state.preview === "empty" || state.preview === "error") {
+        const error = state.preview === "error";
+        const title = error ? "能力目录加载失败" : `当前版本没有可展示的 ${state.view === "skill" ? "Skill" : "Tool"}`;
+        const detail = error ? "请检查网络或登录状态后重试。" : "";
+        if (state.view === "skill") { showState($("skillItems"), title, detail, error); $("skillDetail").replaceChildren(); }
+        else showState($("toolGroups"), title, detail, error);
+        return;
+      }
+      renderSkillList(); renderSkillDetail(); renderTools();
+    }
+    function open(view, trigger) {
+      state.lastFocus = trigger;
+      state.view = view;
+      state.expanded = false;
+      state.sourceMode = false;
+      $("overlay").hidden = false;
+      document.body.style.overflow = "hidden";
+      render();
+      $("dialog").focus();
+    }
+    function close() {
+      $("overlay").hidden = true;
+      document.body.style.overflow = "";
+      if (state.lastFocus) state.lastFocus.focus();
+    }
+    for (const button of document.querySelectorAll("[data-open]")) button.addEventListener("click", () => open(button.dataset.open, button));
+    $("closeButton").addEventListener("click", close);
+    $("overlay").addEventListener("click", event => { if (event.target === $("overlay")) close(); });
+    document.addEventListener("keydown", event => {
+      if ($("overlay").hidden) return;
+      if (event.key === "Escape") close();
+      if (event.key === "Tab") {
+        const focusable = [...$("dialog").querySelectorAll("button:not([disabled]):not([hidden]), input:not([hidden]), select:not([hidden])")]
+          .filter(node => node.getClientRects().length);
+        const first = focusable[0], last = focusable.at(-1);
+        if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+        else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+      }
+    });
+    $("skillTab").addEventListener("click", () => { state.view = "skill"; render(); });
+    $("toolTab").addEventListener("click", () => { state.view = "tool"; render(); });
+    $("refreshButton").addEventListener("click", () => { state.expanded = false; render(); });
+    $("demoState").addEventListener("change", () => { state.expanded = false; render(); });
+    $("skillSearch").addEventListener("input", renderSkillList);
+    $("toolSearch").addEventListener("input", renderTools);
+    $("categoryFilter").addEventListener("change", renderTools);
+    for (const [key, label] of Object.entries(categoryNames)) {
+      const option = el("option", "", label); option.value = key; $("categoryFilter").append(option);
+    }
+    render();
+  </script>
+</body>
+</html>
